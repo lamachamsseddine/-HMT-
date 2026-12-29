@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة HMT للمضخة الغاطسة · Calcul HMT Pompe Immergée</title>
+<style>
+:root{
+  --navy:#06283d;--navy2:#0a3d5c;--teal:#0e7c86;--cyan:#17a2b8;--amber:#f2a81d;
+  --bg:#e9f1f6;--card:#ffffff;--line:#d3e2ec;--ink:#12303f;--mut:#5f7a8c;
+  --ok:#12805c;--bad:#c0392b;--shadow:0 10px 28px rgba(6,40,61,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;background:
+  radial-gradient(1100px 420px at 85% -80px,rgba(23,162,184,.28),transparent 60%),
+  radial-gradient(900px 380px at 5% -60px,rgba(242,168,29,.18),transparent 55%),var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 45%,var(--teal) 100%);color:#fff;
+  padding:22px 18px 18px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -60px -90px auto;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,168,29,.35),transparent 65%)}
+header .wrap{max-width:1120px;margin:0 auto;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,var(--amber),#ffcf6b);
+  display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow)}
+header h1{margin:0;font-size:clamp(20px,4vw,28px);letter-spacing:.2px}
+header p{margin:3px 0 0;opacity:.92;font-size:14px}
+.langbar{margin-inline-start:auto;display:flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:3px}
+.langbar button{background:transparent;color:#fff;border:0;border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--navy);font-weight:700}
+main{max-width:1120px;margin:0 auto;padding:14px 12px 30px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(6,40,61,.06)}
+h2{margin:0 0 13px;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:9px;height:22px;border-radius:5px;background:linear-gradient(var(--amber),var(--teal))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px;font-weight:600}
+input,select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;background:#fffdf4;color:var(--ink)}
+input[type=text]{background:#fff}
+input:focus,select:focus{outline:2px solid rgba(23,162,184,.45);border-color:var(--cyan)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:center;vertical-align:middle}
+th{background:linear-gradient(180deg,#eaf4fa,#dcecf5);color:var(--navy);font-size:12.5px}
+td input,td select{padding:7px;font-size:13px;border-radius:9px}
+tbody tr:hover{background:#f4fafc}
+button.btn{background:linear-gradient(120deg,var(--teal),var(--cyan));color:#fff;border:0;border-radius:11px;
+  padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(14,124,134,.3)}
+button.btn:hover{filter:brightness(1.08)}
+button.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal);border-radius:11px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+button.danger{background:#fff;color:var(--bad);border:1.5px solid #e5b4ae;border-radius:9px;padding:6px 11px;cursor:pointer;font-size:13px}
+.rowbtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.note{font-size:12.5px;color:var(--mut);line-height:1.7}
+/* النتائج في الأعلى */
+#results{border:2px solid rgba(14,124,134,.35);background:linear-gradient(180deg,#ffffff,#f2f9fb)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--cyan);border-radius:14px;padding:11px 8px;text-align:center}
+.card .u{font-size:12px;color:var(--mut);font-weight:600}
+.card .v{font-size:24px;font-weight:800;color:var(--navy);line-height:1.25}
+.card.hero{background:linear-gradient(140deg,var(--navy),var(--teal));border:0;color:#fff;box-shadow:var(--shadow)}
+.card.hero .v{color:#fff;font-size:29px}.card.hero .u{color:#cfeaf2}
+.card.amber{border-top-color:var(--amber)}
+.verdict{font-weight:800}.ok{color:var(--ok)}.bad{color:var(--bad)}
+#stickybar{position:sticky;top:0;z-index:50;background:rgba(6,40,61,.96);color:#fff;border-radius:0 0 16px 16px;
+  padding:9px 14px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px;box-shadow:var(--shadow)}
+#stickybar b{color:var(--amber);font-size:17px}
+#projects{list-style:none;padding:0;margin:12px 0 0}
+#projects li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f4f9fc;border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;margin-bottom:8px}
+svg{width:100%;height:auto;background:#fbfdff;border:1px solid var(--line);border-radius:14px}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:6px 12px 24px}
+@media(max-width:640px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .card .v{font-size:20px}.card.hero .v{font-size:24px}
+  #stickybar{font-size:12.5px;gap:10px}
+  section{padding:13px;border-radius:15px}
+  .langbar{margin-inline-start:0}
+}
+@media print{button,.noprint,#stickybar{display:none!important}body{background:#fff}section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">
+    <div class="logo">💧</div>
+    <div>
+      <h1 data-i18n="title">حاسبة HMT للمضخة الغاطسة</h1>
+      <p data-i18n="subtitle">الارتفاع المانومتري الكلي · Darcy-Weisbach + Colebrook-White · تعمل دون إنترنت</p>
+    </div>
+    <div class="langbar noprint">
+      <button id="langAr" class="on" onclick="setLang('ar')">العربية</button>
+      <button id="langFr" onclick="setLang('fr')">Français</button>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<div id="stickybar" class="noprint">
+  <span><span data-i18n="sbHmt">HMT المعتمدة</span> <b id="sbHmt">–</b> m</span>
+  <span><span data-i18n="sbLoss">مجموع الضياعات</span> <b id="sbLoss">–</b> m</span>
+  <span><span data-i18n="sbMotor">المحرك الموصى به</span> <b id="sbMotor">–</b> kW</span>
+</div>
+
+<section id="results">
+  <h2 data-i18n="results">النتائج</h2>
+  <div class="cards">
+    <div class="card hero"><div class="u" data-i18n="rHmt">HMT المعتمدة للتصميم</div><div class="v" id="rHMT">–</div><div class="u">m</div></div>
+    <div class="card hero"><div class="u" data-i18n="rMotor">المحرك القياسي الموصى به</div><div class="v" id="rMotor">–</div><div class="u">kW</div></div>
+    <div class="card"><div class="u" data-i18n="rLin">ضياعات خطية ΣΔHl</div><div class="v" id="rLin">–</div><div class="u">m</div></div>
+    <div class="card"><div class="u" data-i18n="rLoc">ضياعات محلية ΣΔHloc</div><div class="v" id="rLoc">–</div><div class="u">m</div></div>
+    <div class="card amber"><div class="u" data-i18n="rTot">مجموع الضياعات</div><div class="v" id="rTot">–</div><div class="u">m</div></div>
+    <div class="card amber"><div class="u" data-i18n="rBrute">HMT الخام</div><div class="v" id="rBrute">–</div><div class="u">m</div></div>
+    <div class="card"><div class="u" data-i18n="rPh">القدرة الهيدروليكية Ph</div><div class="v" id="rPh">–</div><div class="u">kW</div></div>
+    <div class="card"><div class="u" data-i18n="rPab">قدرة عمود المضخة</div><div class="v" id="rPab">–</div><div class="u">kW</div></div>
+    <div class="card"><div class="u" data-i18n="rPabs">القدرة الممتصة بالمحرك</div><div class="v" id="rPabs">–</div><div class="u">kW</div></div>
+    <div class="card"><div class="u" data-i18n="rPins">القدرة الواجب تركيبها (+10%)</div><div class="v" id="rPins">–</div><div class="u">kW</div></div>
+  </div>
+  <p><span data-i18n="vmax">السرعة القصوى في الشبكة</span>: <b id="rVmax">–</b> m/s — <span class="verdict" id="rVerdict"></span><br>
+  <span data-i18n="remax">عدد رينولدز الأقصى</span>: <b id="rRe">–</b> — <span data-i18n="regime">النظام</span>: <b id="rRegime">–</b></p>
+  <div class="rowbtns noprint">
+    <button class="btn" onclick="copySummary()" data-i18n="copy">نسخ ملخص النتائج</button>
+    <button class="ghost" onclick="window.print()" data-i18n="print">طباعة / حفظ PDF</button>
+  </div>
+</section>
+
+<section>
+  <h2 data-i18n="project">المشروع</h2>
+  <div class="grid">
+    <div><label data-i18n="pName">اسم البئر / المشروع</label><input type="text" id="projName"></div>
+    <div><label data-i18n="pClient">الزبون</label><input type="text" id="client"></div>
+    <div><label data-i18n="pSite">الموقع</label><input type="text" id="site"></div>
+    <div><label data-i18n="pDesigner">المصمم</label><input type="text" id="designer"></div>
+  </div>
+  <div class="rowbtns noprint">
+    <button class="btn" onclick="saveProject()" data-i18n="save">حفظ المشروع</button>
+    <button class="ghost" onclick="newProject()" data-i18n="new">مشروع جديد</button>
+    <button class="ghost" onclick="loadExample()" data-i18n="example">استعادة المثال</button>
+    <button class="ghost" onclick="exportJSON()" data-i18n="export">تصدير المشاريع (JSON)</button>
+    <label class="ghost" style="display:inline-block"><span data-i18n="import">استيراد مشاريع</span>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)"></label>
+  </div>
+  <ul id="projects"></ul>
+  <p class="note" data-i18n="saveNote">المشاريع تُحفظ في متصفح هذا الجهاز. صدّرها بصيغة JSON للنسخ الاحتياطي أو النقل إلى جهاز آخر.</p>
+</section>
+
+<section>
+  <h2 data-i18n="inputs">بيانات التشغيل</h2>
+  <div class="grid">
+    <div><label data-i18n="q">التدفق Q (m³/h)</label><input type="number" id="Q" step="any" value="50"></div>
+    <div><label data-i18n="hg">الارتفاع الهندسي Hg (m)</label><input type="number" id="Hg" step="any" value="60"></div>
+    <div><label data-i18n="temp">حرارة الماء (°C)</label><input type="number" id="temp" step="any" value="20"></div>
+    <div><label data-i18n="margin">هامش الأمان (%)</label><input type="number" id="margin" step="any" value="10"></div>
+    <div><label data-i18n="etaP">مردود المضخة ηp (%)</label><input type="number" id="etaP" step="any" value="75"></div>
+    <div><label data-i18n="etaM">مردود المحرك ηm (%)</label><input type="number" id="etaM" step="any" value="90"></div>
+  </div>
+  <p class="note" id="waterProps"></p>
+</section>
+
+<section>
+  <h2 data-i18n="pipes">الأنابيب — الضياعات الخطية</h2>
+  <div class="scroll"><table id="pipesTable"><thead><tr>
+    <th data-i18n="thName">التسمية</th><th data-i18n="thMat">المادة</th><th data-i18n="thD">القطر الداخلي (mm)</th>
+    <th data-i18n="thL">الطول (m)</th><th data-i18n="thQopt">Q خاص (m³/h) اختياري</th>
+    <th>V (m/s)</th><th>Re</th><th>f</th><th>ΔH (m)</th><th class="noprint"></th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="rowbtns noprint"><button class="ghost" onclick="addPipe()" data-i18n="addPipe">+ إضافة مقطع أنبوب</button></div>
+</section>
+
+<section>
+  <h2 data-i18n="accs">الملحقات — الضياعات المحلية K·V²/(2g)</h2>
+  <div class="scroll"><table id="accTable"><thead><tr>
+    <th data-i18n="thAcc">العنصر</th><th>K</th><th data-i18n="thKman">K يدوي اختياري</th>
+    <th data-i18n="thQty">العدد</th><th data-i18n="thD2">القطر (mm)</th><th data-i18n="thQopt">Q خاص (m³/h) اختياري</th>
+    <th>V (m/s)</th><th>ΔH (m)</th><th class="noprint"></th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="rowbtns noprint"><button class="ghost" onclick="addAcc()" data-i18n="addAcc">+ إضافة ملحق</button></div>
+  <p class="note" data-i18n="kNote">قيم K للعدادات ومأخذ العينات ووصلة Gibault تقريبية إرشادية؛ عدّلها بخانة «K يدوي» حسب بيانات المصنّع إن وُجدت.</p>
+</section>
+
+<section>
+  <h2 data-i18n="curve">منحنى الشبكة HMT = f(Q)</h2>
+  <div id="curve"></div>
+  <p class="note" data-i18n="curveNote">المنحنى من 10% إلى 150% من تدفق التصميم، بنفس الأنابيب والملحقات المدخلة.</p>
+</section>
+</main>
+<footer data-i18n="footer">حاسبة HMT — Darcy-Weisbach + Colebrook-White · ملف HTML واحد يعمل على الكمبيوتر والهاتف دون إنترنت</footer>
+
+<script>
+"use strict";
+const G=9.81;
+const MATERIALS=[
+ ["Acier galvanisé","فولاذ مجلفن",0.15],["Acier commercial","فولاذ تجاري",0.045],
+ ["Acier revêtu (époxy)","فولاذ مطلي إيبوكسي",0.05],["Acier rouillé","فولاذ صدئ",0.5],
+ ["Fonte","حديد صب",0.25],["Fonte ductile","حديد صب مطيل",0.1],
+ ["PVC","PVC",0.0015],["PEHD","PEHD",0.01],["Amiante-ciment","أميانت-إسمنت",0.025],
+ ["Inox","ستانلس",0.015],["Béton lisse","خرسانة ملساء",0.3],["Béton rugueux","خرسانة خشنة",1],
+ ["Cuivre","نحاس",0.0015]];
+const ACCESSORIES=[
+ ["Coude 90° — rayon court (standard)","كوع 90° نصف قطر قصير",0.9],
+ ["Coude 90° — long rayon","كوع 90° نصف قطر طويل",0.6],
+ ["Coude 45°","كوع 45°",0.4],
+ ["Coude 90° fileté (raccord)","كوع 90° ملولب",1.5],
+ ["Vanne à guillotine — ouverte","صمام بوابة مفتوح",0.2],
+ ["Vanne à guillotine — 3/4 ouverte","صمام بوابة 3/4 مفتوح",0.9],
+ ["Vanne à guillotine — 1/2 ouverte","صمام بوابة 1/2 مفتوح",5.6],
+ ["Vanne à opercule — ouverte","صمام سكين مفتوح",0.15],
+ ["Vanne à bille — ouverte","صمام كرة مفتوح",0.05],
+ ["Vanne à soupape — ouverte","صمام قرص مفتوح",2],
+ ["Clapet anti-retour — à battant","صمام عدم رجوع ببوابة",2],
+ ["Clapet anti-retour — à ressort","صمام عدم رجوع بنابض",2.5],
+ ["Clapet anti-retour — à bille","صمام عدم رجوع بالكرة",3],
+ ["Crépine d'aspiration","مصفاة سحب",1.5],
+ ["Clapet de pied avec crépine","صمام قدم مع مصفاة",15],
+ ["Té — passage direct","تيه مرور مباشر",0.3],
+ ["Té — branchement à 90°","تيه تفرع 90°",1],
+ ["Réducteur concentrique","مخفض قطر مركزي",0.5],
+ ["Élargissement / divergent","موسع قطر",0.8],
+ ["Réduction / élargissement","مخفض / موسع قطر",0.5],
+ ["Entrée de conduite","مدخل أنبوب",0.5],
+ ["Sortie de conduite","مخرج أنبوب",1],
+ ["Raccord fileté","وصلة ملولبة",2],
+ ["Compteur d'eau mécanique (turbine)","عداد ماء ميكانيكي (توربين)",7],
+ ["Compteur volumétrique","عداد ماء حجمي",5],
+ ["Débitmètre électromagnétique","عداد تدفق كهرومغناطيسي",0.1],
+ ["Débitmètre à ultrasons","عداد تدفق فوق صوتي",0.1],
+ ["Prise d'échantillon","مأخذ عينات",2],
+ ["Robinet de prise d'échantillon","صنبور مأخذ عينات",2.5],
+ ["Joint Gibault (manchon)","وصلة جيبولت (جوان Gibault)",0.3],
+ ["Manchon de raccordement","جلبة توصيل",0.2]];
+const WATER=[[0,1000,1.79e-6],[5,1000,1.52e-6],[10,999.7,1.31e-6],[15,999.1,1.14e-6],[20,998.2,1e-6],[25,997,8.9e-7],[30,995.7,8e-7],[40,992.2,6.6e-7],[50,988,5.5e-7],[60,983.2,4.7e-7]];
+const MOTORS=[0.37,0.55,0.75,1.1,1.5,2.2,3,4,5.5,7.5,9.2,11,13,15,18.5,22,26,30,37,45,55,75,90,110,132,160,200];
+const I18N={
+ar:{title:"حاسبة HMT للمضخة الغاطسة",subtitle:"الارتفاع المانومتري الكلي · Darcy-Weisbach + Colebrook-White · تعمل دون إنترنت",
+ sbHmt:"HMT المعتمدة",sbLoss:"مجموع الضياعات",sbMotor:"المحرك الموصى به",results:"النتائج",
+ rHmt:"HMT المعتمدة للتصميم",rMotor:"المحرك القياسي الموصى به",rLin:"ضياعات خطية ΣΔHl",rLoc:"ضياعات محلية ΣΔHloc",
+ rTot:"مجموع الضياعات",rBrute:"HMT الخام",rPh:"القدرة الهيدروليكية Ph",rPab:"قدرة عمود المضخة",
+ rPabs:"القدرة الممتصة بالمحرك",rPins:"القدرة الواجب تركيبها (+10%)",vmax:"السرعة القصوى في الشبكة",
+ remax:"عدد رينولدز الأقصى",regime:"النظام",copy:"نسخ ملخص النتائج",print:"طباعة / حفظ PDF",
+ project:"المشروع",pName:"اسم البئر / المشروع",pClient:"الزبون",pSite:"الموقع",pDesigner:"المصمم",
+ save:"حفظ المشروع",new:"مشروع جديد",example:"استعادة المثال",export:"تصدير المشاريع (JSON)",import:"استيراد مشاريع",
+ saveNote:"المشاريع تُحفظ في متصفح هذا الجهاز. صدّرها بصيغة JSON للنسخ الاحتياطي أو النقل إلى جهاز آخر.",
+ inputs:"بيانات التشغيل",q:"التدفق Q (m³/h)",hg:"الارتفاع الهندسي Hg (m)",temp:"حرارة الماء (°C)",
+ margin:"هامش الأمان (%)",etaP:"مردود المضخة ηp (%)",etaM:"مردود المحرك ηm (%)",
+ pipes:"الأنابيب — الضياعات الخطية",thName:"التسمية",thMat:"المادة",thD:"القطر الداخلي (mm)",thL:"الطول (m)",
+ thQopt:"Q خاص (m³/h) اختياري",addPipe:"+ إضافة مقطع أنبوب",accs:"الملحقات — الضياعات المحلية K·V²/(2g)",
+ thAcc:"العنصر",thKman:"K يدوي اختياري",thQty:"العدد",thD2:"القطر (mm)",addAcc:"+ إضافة ملحق",
+ kNote:"قيم K للعدادات ومأخذ العينات ووصلة Gibault تقريبية إرشادية؛ عدّلها بخانة «K يدوي» حسب بيانات المصنّع إن وُجدت.",
+ curve:"منحنى الشبكة HMT = f(Q)",curveNote:"المنحنى من 10% إلى 150% من تدفق التصميم، بنفس الأنابيب والملحقات المدخلة.",
+ footer:"حاسبة HMT — Darcy-Weisbach + Colebrook-White · ملف HTML واحد يعمل على الكمبيوتر والهاتف دون إنترنت",
+ del:"حذف",open:"فتح",noProj:"لا مشاريع محفوظة بعد في هذا المتصفح.",
+ needName:"اكتب اسم البئر / المشروع أولاً",saved:n=>"تم حفظ مشروع «"+n+"»",delQ:n=>"حذف مشروع «"+n+"»؟",
+ copied:"تم نسخ الملخص",imported:"تم استيراد المشاريع",badFile:"ملف غير صالح",
+ water:(t,rho,nu)=>`خصائص الماء عند ${t}°C : ρ = ${rho} kg/m³ · ν = ${nu} m²/s`,
+ vHigh:"تنبيه: V > 3 m/s — كبّر القطر",vLow:"تنبيه: V < 0,5 m/s — خطر الترسب",vOk:"OK: السرعة في المجال 0,5 – 3 m/s",
+ lam:"Laminaire — صفحي",trans:"Transition — انتقالي",turb:"Turbulent — مضطرب"},
+fr:{title:"Calcul HMT — Pompe immergée",subtitle:"Hauteur Manométrique Totale · Darcy-Weisbach + Colebrook-White · fonctionne hors ligne",
+ sbHmt:"HMT retenue",sbLoss:"Pertes totales",sbMotor:"Moteur recommandé",results:"Résultats",
+ rHmt:"HMT retenue pour le dimensionnement",rMotor:"Puissance normalisée recommandée",rLin:"Pertes linéaires ΣΔHl",rLoc:"Pertes locales ΣΔHloc",
+ rTot:"Pertes de charge totales",rBrute:"HMT brute",rPh:"Puissance hydraulique Ph",rPab:"Puissance à l'arbre de la pompe",
+ rPabs:"Puissance absorbée par le moteur",rPins:"Puissance à installer (+10 %)",vmax:"Vitesse maximale dans le réseau",
+ remax:"Nombre de Reynolds maximal",regime:"Régime d'écoulement",copy:"Copier le résumé",print:"Imprimer / PDF",
+ project:"Projet",pName:"Nom du forage / projet",pClient:"Client",pSite:"Site",pDesigner:"Concepteur",
+ save:"Enregistrer le projet",new:"Nouveau projet",example:"Restaurer l'exemple",export:"Exporter les projets (JSON)",import:"Importer des projets",
+ saveNote:"Les projets sont enregistrés dans le navigateur de cet appareil. Exportez-les en JSON pour sauvegarde ou transfert.",
+ inputs:"Données de fonctionnement",q:"Débit Q (m³/h)",hg:"Hauteur géométrique Hg (m)",temp:"Température de l'eau (°C)",
+ margin:"Marge de sécurité (%)",etaP:"Rendement de la pompe ηp (%)",etaM:"Rendement du moteur ηm (%)",
+ pipes:"Conduites — pertes linéaires",thName:"Désignation",thMat:"Matériau",thD:"Diamètre intérieur (mm)",thL:"Longueur (m)",
+ thQopt:"Q spécifique (m³/h) optionnel",addPipe:"+ Ajouter un tronçon",accs:"Accessoires — pertes locales K·V²/(2g)",
+ thAcc:"Élément",thKman:"K manuel optionnel",thQty:"Quantité",thD2:"Diamètre (mm)",addAcc:"+ Ajouter un accessoire",
+ kNote:"Les K des compteurs, de la prise d'échantillon et du joint Gibault sont indicatifs ; ajustez-les via « K manuel » selon le fabricant.",
+ curve:"Courbe du réseau HMT = f(Q)",curveNote:"Courbe de 10 % à 150 % du débit de dimensionnement, avec les mêmes conduites et accessoires.",
+ footer:"Calcul HMT — Darcy-Weisbach + Colebrook-White · un seul fichier HTML, ordinateur et téléphone, hors ligne",
+ del:"Supprimer",open:"Ouvrir",noProj:"Aucun projet enregistré dans ce navigateur.",
+ needName:"Saisissez d'abord le nom du forage / projet",saved:n=>"Projet « "+n+" » enregistré",delQ:n=>"Supprimer le projet « "+n+" » ?",
+ copied:"Résumé copié",imported:"Projets importés",badFile:"Fichier invalide",
+ water:(t,rho,nu)=>`Propriétés de l'eau à ${t} °C : ρ = ${rho} kg/m³ · ν = ${nu} m²/s`,
+ vHigh:"ATTENTION : V > 3 m/s — augmenter le diamètre",vLow:"ATTENTION : V < 0,5 m/s — risque de dépôt",vOk:"OK : vitesse dans la plage 0,5 – 3 m/s",
+ lam:"Laminaire",trans:"Transition",turb:"Turbulent"}};
+let LANG="ar";
+const $=id=>document.getElementById(id);
+const T=()=>I18N[LANG];
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN};
+const fmt=(v,d=2)=>isFinite(v)?v.toFixed(d):"–";
+
+function waterProps(t){let r=WATER[0];for(const w of WATER){if(t>=w[0])r=w}return{rho:r[1],nu:r[2]}}
+function friction(kmm,Dmm,Re){
+  if(!(Re>0))return 0;
+  if(Re<2300)return 64/Re;
+  let f=0.25/Math.pow(Math.log10(kmm/(3.7*Dmm)+5.74/Math.pow(Re,0.9)),2);
+  for(let i=0;i<10;i++)f=1/Math.pow(-2*Math.log10(kmm/(3.7*Dmm)+2.51/(Re*Math.sqrt(f))),2);
+  return f;
+}
+function pipeLoss(p,Qglob,nu){
+  const D=p.D/1000,q=(isFinite(p.Q)?p.Q:Qglob)/3600;
+  if(!(D>0)||!(p.L>=0)||!(q>0))return{V:0,Re:0,f:0,dh:0};
+  const V=q/(Math.PI*D*D/4),Re=V*D/nu,f=friction(p.k,p.D,Re);
+  return{V,Re,f,dh:f/D*V*V/(2*G)*p.L};
+}
+function accLoss(a,Qglob){
+  const D=a.D/1000,q=(isFinite(a.Q)?a.Q:Qglob)/3600,K=isFinite(a.Kman)?a.Kman:a.K;
+  if(!(D>0)||!(q>0)||!(a.qty>0))return{V:0,dh:0};
+  const V=q/(Math.PI*D*D/4);
+  return{V,dh:K*V*V/(2*G)*a.qty};
+}
+function compute(state,Qoverride){
+  const Q=isFinite(Qoverride)?Qoverride:state.Q;
+  const{rho,nu}=waterProps(state.temp);
+  let lin=0,loc=0,vmax=0,remax=0;
+  const pipeRes=state.pipes.map(p=>{const r=pipeLoss(p,Q,nu);lin+=r.dh;vmax=Math.max(vmax,r.V);remax=Math.max(remax,r.Re);return r});
+  const accRes=state.accs.map(a=>{const r=accLoss(a,Q);loc+=r.dh;return r});
+  const tot=lin+loc,brute=state.Hg+tot,hmt=brute*(1+state.margin/100);
+  const Ph=rho*G*(state.Q/3600)*hmt/1000;
+  const Pab=Ph/(state.etaP/100),Pabs=Pab/(state.etaM/100),Pins=Pabs*1.1;
+  const motor=MOTORS.find(m=>m>=Pins)||NaN;
+  return{rho,nu,lin,loc,tot,brute,hmt,Ph,Pab,Pabs,Pins,motor,vmax,remax,pipeRes,accRes};
+}
+
+/* ---------- الواجهة ---------- */
+function matOptions(sel){return MATERIALS.map(([fr,ar,k])=>{
+  const label=LANG==="ar"?`${ar} — ${fr}`:`${fr} — ${ar}`;
+  return `<option value="${fr}"${fr===sel?" selected":""}>${label} (k=${k})</option>`}).join("")}
+function accOptions(sel){return ACCESSORIES.map(([fr,ar,k])=>{
+  const label=LANG==="ar"?`${ar} — ${fr}`:`${fr} — ${ar}`;
+  return `<option value="${fr}"${fr===sel?" selected":""}>${label} (K=${k})</option>`}).join("")}
+function addPipe(p={}){
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><input type="text" class="p-name" value="${p.name||""}"></td>
+  <td><select class="p-mat">${matOptions(p.material||"PEHD")}</select></td>
+  <td><input type="number" step="any" class="p-D" value="${p.D??""}"></td>
+  <td><input type="number" step="any" class="p-L" value="${p.L??""}"></td>
+  <td><input type="number" step="any" class="p-Q" value="${p.Q??""}"></td>
+  <td class="p-V">–</td><td class="p-Re">–</td><td class="p-f">–</td><td class="p-dh">–</td>
+  <td class="noprint"><button class="danger" onclick="this.closest('tr').remove();recalc()">${T().del}</button></td>`;
+  $("pipesTable").querySelector("tbody").appendChild(tr);bind(tr);recalc();
+}
+function addAcc(a={}){
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><select class="a-type">${accOptions(a.type||ACCESSORIES[0][0])}</select></td>
+  <td class="a-K">–</td>
+  <td><input type="number" step="any" class="a-Kman" value="${a.Kman??""}"></td>
+  <td><input type="number" step="any" class="a-qty" value="${a.qty??1}"></td>
+  <td><input type="number" step="any" class="a-D" value="${a.D??""}"></td>
+  <td><input type="number" step="any" class="a-Q" value="${a.Q??""}"></td>
+  <td class="a-V">–</td><td class="a-dh">–</td>
+  <td class="noprint"><button class="danger" onclick="this.closest('tr').remove();recalc()">${T().del}</button></td>`;
+  $("accTable").querySelector("tbody").appendChild(tr);bind(tr);recalc();
+}
+function bind(el){el.querySelectorAll("input,select").forEach(i=>i.addEventListener("input",recalc))}
+function readState(){
+  const pipes=[...$("pipesTable").querySelectorAll("tbody tr")].map(tr=>{
+    const mat=tr.querySelector(".p-mat").value;
+    return{name:tr.querySelector(".p-name").value,material:mat,
+      k:(MATERIALS.find(m=>m[0]===mat)||[0,0,0.1])[2],
+      D:num(tr.querySelector(".p-D").value),L:num(tr.querySelector(".p-L").value),
+      Q:num(tr.querySelector(".p-Q").value)};
+  });
+  const accs=[...$("accTable").querySelectorAll("tbody tr")].map(tr=>{
+    const type=tr.querySelector(".a-type").value;
+    return{type,K:(ACCESSORIES.find(a=>a[0]===type)||[0,0,0])[2],
+      Kman:num(tr.querySelector(".a-Kman").value),
+      qty:num(tr.querySelector(".a-qty").value),D:num(tr.querySelector(".a-D").value),
+      Q:num(tr.querySelector(".a-Q").value)};
+  });
+  return{projName:$("projName").value,client:$("client").value,site:$("site").value,designer:$("designer").value,
+    Q:num($("Q").value),Hg:num($("Hg").value),temp:num($("temp").value),
+    margin:num($("margin").value),etaP:num($("etaP").value),etaM:num($("etaM").value),pipes,accs};
+}
+function applyState(s){
+  $("projName").value=s.projName||"";$("client").value=s.client||"";$("site").value=s.site||"";$("designer").value=s.designer||"";
+  $("Q").value=s.Q;$("Hg").value=s.Hg;$("temp").value=s.temp;$("margin").value=s.margin;$("etaP").value=s.etaP;$("etaM").value=s.etaM;
+  $("pipesTable").querySelector("tbody").innerHTML="";$("accTable").querySelector("tbody").innerHTML="";
+  (s.pipes||[]).forEach(p=>addPipe({...p,Q:isFinite(p.Q)?p.Q:""}));
+  (s.accs||[]).forEach(a=>addAcc({...a,Kman:isFinite(a.Kman)?a.Kman:"",Q:isFinite(a.Q)?a.Q:""}));
+  recalc();
+}
+const EXAMPLE={projName:"",client:"",site:"",designer:"",Q:50,Hg:60,temp:20,margin:10,etaP:75,etaM:90,
+  pipes:[{name:"Aspiration pompe",material:"PVC",D:110,L:40},{name:"Refoulement",material:"Acier galvanisé",D:90,L:120}],
+  accs:[{type:"Clapet de pied avec crépine",qty:1,D:110},{type:"Coude 90° — rayon court (standard)",qty:2,D:90},
+        {type:"Clapet anti-retour — à battant",qty:1,D:90},{type:"Vanne à guillotine — ouverte",qty:1,D:90}]};
+function loadExample(){applyState(JSON.parse(JSON.stringify(EXAMPLE)))}
+function newProject(){applyState({...JSON.parse(JSON.stringify(EXAMPLE)),pipes:[{name:"Aspiration",material:"PVC",D:"",L:""}],accs:[]})}
+
+let lastResult=null,lastState=null;
+function recalc(){
+  const s=readState();lastState=s;
+  const r=compute(s);lastResult=r;
+  $("waterProps").textContent=T().water(fmt(s.temp,0),r.rho,r.nu.toExponential(2));
+  [...$("pipesTable").querySelectorAll("tbody tr")].forEach((tr,i)=>{
+    const x=r.pipeRes[i];if(!x)return;
+    tr.querySelector(".p-V").textContent=fmt(x.V);
+    tr.querySelector(".p-Re").textContent=isFinite(x.Re)?Math.round(x.Re).toLocaleString("fr-FR"):"–";
+    tr.querySelector(".p-f").textContent=fmt(x.f,4);tr.querySelector(".p-dh").textContent=fmt(x.dh);
+  });
+  [...$("accTable").querySelectorAll("tbody tr")].forEach((tr,i)=>{
+    const x=r.accRes[i];if(!x)return;
+    tr.querySelector(".a-K").textContent=s.accs[i].K;
+    tr.querySelector(".a-V").textContent=fmt(x.V);tr.querySelector(".a-dh").textContent=fmt(x.dh);
+  });
+  $("rLin").textContent=fmt(r.lin);$("rLoc").textContent=fmt(r.loc);$("rTot").textContent=fmt(r.tot);
+  $("rBrute").textContent=fmt(r.brute);$("rHMT").textContent=fmt(r.hmt);
+  $("rPh").textContent=fmt(r.Ph);$("rPab").textContent=fmt(r.Pab);$("rPabs").textContent=fmt(r.Pabs);
+  $("rPins").textContent=fmt(r.Pins);$("rMotor").textContent=isFinite(r.motor)?r.motor:"–";
+  $("sbHmt").textContent=fmt(r.hmt);$("sbLoss").textContent=fmt(r.tot);
+  $("sbMotor").textContent=isFinite(r.motor)?r.motor:"–";
+  $("rVmax").textContent=fmt(r.vmax);$("rRe").textContent=Math.round(r.remax).toLocaleString("fr-FR");
+  $("rRegime").textContent=r.remax<2300?T().lam:r.remax<4000?T().trans:T().turb;
+  const v=$("rVerdict");
+  if(r.vmax>3){v.textContent=T().vHigh;v.className="verdict bad"}
+  else if(r.vmax>0&&r.vmax<0.5){v.textContent=T().vLow;v.className="verdict bad"}
+  else{v.textContent=T().vOk;v.className="verdict ok"}
+  drawCurve(s);
+}
+function drawCurve(s){
+  const W=900,H=340,pad=55;let pts=[];
+  for(let i=0;i<=28;i++){const q=s.Q*(0.1+1.4*i/28);const c=compute(s,q);pts.push([q,c.brute,c.hmt])}
+  const qmax=s.Q*1.5,ymax=Math.max(...pts.map(p=>p[2]))*1.08,ymin=Math.min(s.Hg,...pts.map(p=>p[1]))*0.92;
+  const X=q=>pad+(W-2*pad)*q/qmax, Y=h=>H-pad-(H-2*pad)*(h-ymin)/(ymax-ymin);
+  const line=idx=>pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[idx]).toFixed(1)).join(" ");
+  let grid="";
+  for(let i=0;i<=4;i++){const h=ymin+(ymax-ymin)*i/4;grid+=`<line x1="${pad}" y1="${Y(h)}" x2="${W-pad}" y2="${Y(h)}" stroke="#dde8f0"/><text x="${pad-6}" y="${Y(h)+4}" font-size="12" text-anchor="end" fill="#5f7a8c">${h.toFixed(0)}</text>`}
+  for(let i=0;i<=5;i++){const q=qmax*i/5;grid+=`<text x="${X(q)}" y="${H-pad+18}" font-size="12" text-anchor="middle" fill="#5f7a8c">${q.toFixed(0)}</text>`}
+  $("curve").innerHTML=`<svg viewBox="0 0 ${W} ${H}" dir="ltr">${grid}
+    <path d="${line(2)}" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="${line(1)}" fill="none" stroke="#0e7c86" stroke-width="2.5"/>
+    <line x1="${X(s.Q)}" y1="${pad}" x2="${X(s.Q)}" y2="${H-pad}" stroke="#f2a81d" stroke-width="2" stroke-dasharray="4 4"/>
+    <circle cx="${X(s.Q)}" cy="${Y(compute(s).brute)}" r="5.5" fill="#f2a81d" stroke="#06283d"/>
+    <text x="${W-pad}" y="${pad-18}" font-size="13" text-anchor="end" fill="#0e7c86">HMT brute</text>
+    <text x="${W-pad}" y="${pad-2}" font-size="13" text-anchor="end" fill="#c0392b">HMT retenue</text>
+    <text x="${W/2}" y="${H-8}" font-size="13" text-anchor="middle" fill="#12303f">Q (m³/h)</text>
+    <text x="16" y="${H/2}" font-size="13" text-anchor="middle" fill="#12303f" transform="rotate(-90 16 ${H/2})">HMT (m)</text></svg>`;
+}
+function copySummary(){
+  const s=lastState,r=lastResult;
+  const txt=LANG==="ar"
+   ?`حساب HMT — ${s.projName||"مشروع"}${s.site?" ("+s.site+")":""}
+Q = ${s.Q} m³/h · Hg = ${s.Hg} m · حرارة الماء ${s.temp}°C
+ضياعات خطية ${fmt(r.lin)} m + ضياعات محلية ${fmt(r.loc)} m = ${fmt(r.tot)} m
+HMT الخام ${fmt(r.brute)} m · HMT المعتمدة (هامش ${s.margin}%) ${fmt(r.hmt)} m
+القدرة الهيدروليكية ${fmt(r.Ph)} kW · الواجب تركيبها ${fmt(r.Pins)} kW · المحرك الموصى به ${r.motor} kW`
+   :`Calcul HMT — ${s.projName||"Projet"}${s.site?" ("+s.site+")":""}
+Q = ${s.Q} m³/h · Hg = ${s.Hg} m · Température ${s.temp} °C
+Pertes linéaires ${fmt(r.lin)} m + pertes locales ${fmt(r.loc)} m = ${fmt(r.tot)} m
+HMT brute ${fmt(r.brute)} m · HMT retenue (marge ${s.margin} %) ${fmt(r.hmt)} m
+Puissance hydraulique ${fmt(r.Ph)} kW · à installer ${fmt(r.Pins)} kW · moteur recommandé ${r.motor} kW`;
+  navigator.clipboard.writeText(txt).then(()=>alert(T().copied));
+}
+
+/* ---------- اللغة ---------- */
+function setLang(l){
+  LANG=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=l==="ar"?"rtl":"ltr";
+  $("langAr").classList.toggle("on",l==="ar");
+  $("langFr").classList.toggle("on",l==="fr");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const v=T()[el.dataset.i18n];if(typeof v==="string")el.textContent=v});
+  const s=readState();applyState(s);renderProjects();
+}
+
+/* ---------- حفظ المشاريع ---------- */
+const KEY="hmt_projects_v1";
+const loadProjects=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+function renderProjects(){
+  const ps=loadProjects(),ul=$("projects");ul.innerHTML="";
+  Object.keys(ps).sort().forEach(name=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<b>${name}</b> <span class="note">(${ps[name].savedAt||""})</span>`;
+    const open=document.createElement("button");open.className="ghost";open.textContent=T().open;
+    open.onclick=()=>applyState(JSON.parse(JSON.stringify(ps[name].state)));
+    const del=document.createElement("button");del.className="danger";del.textContent=T().del;
+    del.onclick=()=>{if(confirm(T().delQ(name))){const p=loadProjects();delete p[name];localStorage.setItem(KEY,JSON.stringify(p));renderProjects()}};
+    li.append(open,del);ul.appendChild(li);
+  });
+  if(!Object.keys(ps).length)ul.innerHTML=`<li class="note">${T().noProj}</li>`;
+}
+function saveProject(){
+  const s=readState();const name=(s.projName||"").trim();
+  if(!name){alert(T().needName);$("projName").focus();return}
+  const ps=loadProjects();
+  ps[name]={state:s,savedAt:new Date().toLocaleString("fr-FR")};
+  localStorage.setItem(KEY,JSON.stringify(ps));renderProjects();
+  alert(T().saved(name));
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(loadProjects(),null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="projets_HMT.json";a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importJSON(ev){
+  const f=ev.target.files[0];if(!f)return;
+  f.text().then(t=>{const data=JSON.parse(t);const ps={...loadProjects(),...data};
+    localStorage.setItem(KEY,JSON.stringify(ps));renderProjects();alert(T().imported)})
+  .catch(()=>alert(T().badFile));
+}
+["Q","Hg","temp","margin","etaP","etaM"].forEach(id=>$(id).addEventListener("input",recalc));
+loadExample();renderProjects();
+</script>
+</body>
+</html>
